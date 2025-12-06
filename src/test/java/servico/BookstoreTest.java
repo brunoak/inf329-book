@@ -1,11 +1,16 @@
 package servico;
 
+import dominio.*;
+
+import java.util.*;
+
 import dominio.Address;
 import dominio.Author;
 import dominio.Book;
 import dominio.Cart;
 import dominio.CreditCards;
 import dominio.Customer;
+import dominio.Evaluation;
 import dominio.Order;
 import dominio.SUBJECTS;
 import dominio.ShipTypes;
@@ -237,5 +242,86 @@ public class BookstoreTest {
         assertEquals(thumbnail, book.getThumbnail());
     }
 
-   
+    /**
+     * Test of getBestSellers by subject method, of class Bookstore.
+     */
+    @Test
+    public void testGetBestSellersBySubject() {
+        System.out.println("getBestSellersBySubject");
+
+        // pick a subject that exists in the populated instance
+        SUBJECTS subject = instance.getBook(0).get().getSubject();
+        List<Book> bestSellers = instance.getBestSellers(subject);
+
+        // compute the sales counts for this subject from all orders
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (Order o: instance.getOrdersById()) {
+            for (OrderLine line: o.getLines()) {
+                Book b = line.getBook();
+                if (b.getSubject().equals(subject)) {
+                    counts.put(b.getId(), counts.getOrDefault(b.getId(), 0) + line.getQty());
+                }
+            }
+        }
+
+        // Assert all returned books belong to the subject
+        for (Book b: bestSellers) {
+            assertEquals("Returned book must have the requested subject", subject, b.getSubject());
+        }
+
+        // Assert the list is sorted by descending sales count
+        for (int i = 0; i < bestSellers.size() - 1; i++) {
+            int idA = bestSellers.get(i).getId();
+            int idB = bestSellers.get(i+1).getId();
+            int countA = counts.getOrDefault(idA, 0);
+            int countB = counts.getOrDefault(idB, 0);
+            assertTrue("Best sellers must be ordered by descending sales: " + countA + " >= " + countB, countA >= countB);
+        }
+    }
+
+    /**
+     * Test that getBestSellers(subject) returns at most 100 books (and 100 when
+     * there are 100 or more distinct sold books for that subject).
+     */
+    @Test
+    public void testGetBestSellersReturns100BySubject() {
+        System.out.println("getBestSellersReturns100BySubject");
+
+        SUBJECTS subject = instance.getBook(0).get().getSubject();
+        List<Book> bestSellers = instance.getBestSellers(subject);
+
+        // compute the number of distinct books sold for this subject
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (Order o: instance.getOrdersById()) {
+            for (OrderLine line: o.getLines()) {
+                Book b = line.getBook();
+                if (b.getSubject().equals(subject)) {
+                    counts.put(b.getId(), counts.getOrDefault(b.getId(), 0) + line.getQty());
+                }
+            }
+        }
+
+        int distinctSold = counts.size();
+        int expected = Math.min(100, distinctSold);
+        assertEquals("getBestSellers(subject) must return up to 100 books (or fewer if less sold)", expected, bestSellers.size());
+    }
+    //Leonardo Henrique - 29/11/2025
+    @Test
+    public void testAddEvaluation() {
+        int customerId = 1;
+        int bookId = 1;
+        int rating = 4;
+
+        int initialSize = Bookstore.getEvaluations().size();
+        
+        Bookstore.addEvaluation(customerId, bookId, rating);
+
+        int newSize = Bookstore.getEvaluations().size();
+        assertEquals(initialSize + 1, newSize);
+
+        Evaluation lastEvaluation = Bookstore.getEvaluations().get(newSize - 1);
+        assertEquals(customerId, lastEvaluation.getCustomerId());
+        assertEquals(bookId, lastEvaluation.getBookId());
+        assertEquals(rating, lastEvaluation.getRating());
+    }
 }

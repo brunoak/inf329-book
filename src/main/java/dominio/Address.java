@@ -56,6 +56,10 @@ package dominio;
 import java.io.Serializable;
 
 /**
+ * Represents a physical address for shipping or billing purposes.
+ * <p>
+ * Used to calculate shipping costs and process order deliveries.
+ * Each address is linked to a specific {@link Country}.
  * *<img src="./doc-files/Address.png" alt="Address">
  * <br><a href="./doc-files/Address.html"> code </a>
  */
@@ -72,15 +76,17 @@ public class Address implements Serializable {
     private final Country country;
 
     /**
+     * Creates a new Address.
      *
-     * @param id -
-     * @param street1 -
-     * @param street2 -
-     * @param city -
-     * @param state -
-     * @param zip -
-     * @param country -
+     * @param id Unique identifier for the address.
+     * @param street1 First line of the street address.
+     * @param street2 Second line of the street address (optional).
+     * @param city Name of the city.
+     * @param state Name of the state or region.
+     * @param zip Zip or postal code.
+     * @param country The Country object associated with this address.
      */
+
     public Address(int id, String street1, String street2, String city,
             String state, String zip, Country country) {
         this.id = id;
@@ -93,65 +99,70 @@ public class Address implements Serializable {
     }
 
     /**
-     *
-     * @return
+     * Gets the associated id.
+     * @return The id.
      */
     public int getId() {
         return id;
     }
 
     /**
-     *
-     * @return
+     * Gets the associated street1.
+     * @return The street1.
      */
     public String getStreet1() {
         return street1;
     }
 
     /**
-     *
-     * @return
+     * Gets the associated street2.
+     * @return The street2.
      */
     public String getStreet2() {
         return street2;
     }
 
     /**
-     *
-     * @return
+     * Gets the associated city.
+     * @return The city.
      */
     public String getCity() {
         return city;
     }
 
     /**
-     *
-     * @return
+     * Gets the associated state.
+     * @return The state.
      */
     public String getState() {
         return state;
     }
 
     /**
-     *
-     * @return
+     * Gets the associated zip.
+     * @return The zip.
      */
     public String getZip() {
         return zip;
     }
 
     /**
-     *
-     * @return
+     * Gets the associated country.
+     * @return The Country object.
      */
     public Country getCountry() {
         return country;
     }
 
     /**
+     * Compares this address to the specified object.
+     * <p>
+     * The result is true if and only if the argument is not null and is an
+     * Address object that has the same street, city, state, zip code,
+     * and country as this object.
      *
-     * @param o
-     * @return
+     * @param o The object to compare this Address against.
+     * @return true if the given object represents an Address equivalent to this address, false otherwise.
      */
     @Override
     public boolean equals(Object o) {
@@ -168,8 +179,12 @@ public class Address implements Serializable {
     }
 
     /**
+     * Returns a hash code value for the address.
+     * <p>
+     * This method is supported for the benefit of hash tables such as those provided by
+     * {@link java.util.HashMap}. The hash code is calculated based on all the address fields.
      *
-     * @return
+     * @return A hash code value for this object.
      */
     @Override
     public int hashCode() {

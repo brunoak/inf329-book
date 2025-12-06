@@ -57,6 +57,9 @@ import java.io.Serializable;
 import java.util.Date;
 
 /**
+ * Represents the author of a book.
+ * <p>
+ * Contains biographical data used for display on the book details page.
  * *<img src="./doc-files/Author.png" alt="Author">
  * <br><a href="./doc-files/Author.html"> code </a>
  */
@@ -71,12 +74,13 @@ public class Author implements Serializable {
     private final String bio;
 
     /**
+     * Creates a new Author.
      *
-     * @param fname
-     * @param mname
-     * @param lname
-     * @param birthdate
-     * @param bio
+     * @param fname First name.
+     * @param mname Middle name (can be null or empty).
+     * @param lname Last name.
+     * @param birthdate Date of birth.
+     * @param bio Short biography of the author.
      */
     public Author(String fname, String mname, String lname, Date birthdate,
             String bio) {

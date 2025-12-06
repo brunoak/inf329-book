@@ -59,6 +59,10 @@ import java.util.Date;
 import java.util.HashMap;
 
 /**
+ * Represents a temporary Shopping Cart for a user session.
+ * <p>
+ * Holds a collection of {@link CartLine} items and provides methods to
+ * calculate subtotals, taxes, and shipping costs before the order is finalized.
  * *<img src="./doc-files/Cart.png" alt="Cart">
  * <br><a href="./doc-files/Cart.html"> code </a>
  */
@@ -198,12 +202,12 @@ public class Cart implements Serializable {
     }
 
     /**
-     * <pre>
-     * </pre>
+     * Calculates the subtotal cost of items in the cart.
      *
-     * @param discount
-     * @return
+     * @param discount The customer's discount percentage to apply.
+     * @return The total cost of items minus the discount.
      */
+
     public double subTotal(double discount) {
         Double aggregateCost = this.getLines().stream().reduce(0d,
                 (partialResult, line) -> partialResult
@@ -228,8 +232,9 @@ public class Cart implements Serializable {
      * <pre>
      * return 3.00 + (1.00 * aggregateQuantity);
      * </pre>
-     *
-     * @return
+     /**
+     * Calculates the estimated shipping cost based on item weight and location.
+     * * @return The calculated shipping fee.
      */
     private double shipCost(Customer customer) {
         return this.getLines().stream().reduce(0d,
@@ -251,7 +256,7 @@ public class Cart implements Serializable {
      * </pre>
      *
      * @param customer
-     * @return
+     * @return The final amount to be charged.
      */
     public double total(Customer customer) {
         return subTotal(customer.getDiscount()) + shipCost(customer) + tax(customer.getDiscount());

@@ -61,6 +61,7 @@ import dominio.Cart;
 import dominio.Country;
 import dominio.CreditCards;
 import dominio.Customer;
+import dominio.Evaluation;
 import dominio.Order;
 import dominio.OrderLine;
 import dominio.SUBJECTS;
@@ -83,6 +84,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.AbstractMap;
 
 /**
  * <img src="./doc-files/Bookstore.png" alt="Bookstore">
@@ -102,6 +104,7 @@ public class Bookstore implements Serializable {
     private static final Map<String, Customer> customersByUsername;
     private static final List<Author> authorsById;
     private static final List<Book> booksById;
+    private static final List<Evaluation> evaluations;
     private final Map<Book, Stock> stockByBook;
     private final List<Cart> cartsById;
     private final List<Order> ordersById;
@@ -121,6 +124,7 @@ public class Bookstore implements Serializable {
         customersByUsername = new HashMap<>();
         authorsById = new ArrayList<>();
         booksById = new ArrayList<>();
+        evaluations = new ArrayList<>();
     }
 
     /**
@@ -458,14 +462,42 @@ public class Bookstore implements Serializable {
     }
 
     /**
+     * Retrieves the list of best-selling books for a specific subject (genre).
+     * <p>
+     * This method implements the logic for User Story [US01], calculating sales volume
+     * based on the order history processed by the bookstore.
      *
-     * @param subject
-     * @return
+     * @param subject The subject (genre) of the books to filter (e.g., ARTS, SCIENCE_FICTION).
+     * @return An ordered List containing the N best-selling books for that genre.
+     * Returns an empty list if there are no sales records for the subject.
+     * @author Fernanda Bertola Luiz
      */
+
     public List<Book> getBestSellers(SUBJECTS subject) {
-        // to do
-        return null;
+        final int n = 100;
+
+        Map<Book, Integer> totalsByBook;
+        synchronized (this) {
+            // Flatten order lines, filter by subject, then group and sum quantities
+            totalsByBook = ordersByCreation.stream()
+                    .flatMap(o -> o.getLines().stream())
+                    .map(line -> new AbstractMap.SimpleEntry<>(line.getBook(), line.getQty()))
+                    .filter(entry -> entry.getKey() != null && subject.equals(entry.getKey().getSubject()))
+                    .collect(Collectors.toMap(
+                            Map.Entry::getKey,
+                            Map.Entry::getValue,
+                            Integer::sum
+                    ));
+        }
+
+        // Sort entries by summed qty desc and take top n books
+        return totalsByBook.entrySet().stream()
+                .sorted((e1, e2) -> Integer.compare(e2.getValue(), e1.getValue()))
+                .limit(n)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
     }
+
 
     /**
      *
@@ -492,6 +524,27 @@ public class Bookstore implements Serializable {
                 dimensions, weight, author);
         booksById.add(book);
         return book;
+    }
+
+    /**
+     * Registers a new book evaluation submitted by a customer.
+     * <p>
+     * This method creates and persists an {@link dominio.Evaluation} object, linking
+     * the customer's preference to a specific book. This data is essential for the
+     * Recommendation System (Collaborative Filtering).
+     *
+     * @param customerId The unique identifier of the customer providing the rating.
+     * @param bookId     The unique identifier of the book being rated.
+     * @param rating     The score assigned to the book (must be between 0 and 5).
+     * @author Leonardo Henrique
+     */
+    public static void addEvaluation(int customerId, int bookId, int rating) {
+        Evaluation evaluation = new Evaluation(customerId, bookId, rating);
+        evaluations.add(evaluation);
+    }
+
+    public static List<Evaluation> getEvaluations() {
+        return Collections.unmodifiableList(evaluations);
     }
 
     /**
@@ -978,10 +1031,17 @@ public class Bookstore implements Serializable {
 
         System.out.println(" Done");
     }
-
+    //Leonardo Henrique - 29/11/2025
     private static void populateEvaluation(Random rand) {
         System.out.print("Creating evaluation...");
-        // to do
+        
+        for(int i = 0; i < 100; i++){
+            Customer customer = customersById.get(rand.nextInt(customersById.size()));
+            Book book = booksById.get(rand.nextInt(booksById.size()));
+            int rating = rand.nextInt(6);
+            addEvaluation(customer.getId(), book.getId(), rating);
+        }
+
         System.out.println(" Done");
     }
 

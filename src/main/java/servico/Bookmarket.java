@@ -7,21 +7,10 @@ import dominio.Cart;
 import dominio.CreditCards;
 import dominio.Customer;
 import dominio.Order;
-import dominio.OrderLine;
 import dominio.SUBJECTS;
 import dominio.Stock;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.Set;
-import java.util.TreeSet;
-import java.util.function.BinaryOperator;
-import java.util.stream.Collector;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import util.TPCW_Util;
@@ -267,18 +256,32 @@ public class Bookmarket {
     }
 
     /**
+     * Retrieves the best-selling books (Bestsellers) along with their stock availability.
+     * <p>
+     * Unlike the simple query in Bookstore, this Bookmarket method enriches the response
+     * with stock information (Stock), allowing the customer to know where the item
+     * is immediately available.
      *
-     * Retorna uma map na qual: (1) as "chaves da map" (keys) são os 50 livros
-     * mais vendidos de um determinado assunto (subject) de todas as Bookstores
-     * e (2) "os valores da map" (values) são conjuntos (set) de estoques
-     * (Stock) do livro da key, ordenados de forma crescente por valor de cost
-     *
-     * @param subject
-     * @return
+     * @param subject The subject (genre) to filter the bestsellers.
+     * @return A Map where the key is the Book and the value is a Set of Stock items
+     * available for that book, ordered by price or availability.
+     * @author Cristofer Josuan Dias de Jesus
      */
     public static Map<Book, Set<Stock>> getBestSellers(SUBJECTS subject) {
-        // to do
-        return null;
+        int bestSellersAmountLimit = 50;
+
+        // Flattens bookstore stream, gets the respective stock values and then group results in a map
+        return getBookstoreStream().
+                flatMap(store -> store.getBestSellers(subject).stream()
+                        .map(book -> new AbstractMap.SimpleEntry<>(book, store)))
+                .limit(bestSellersAmountLimit)
+                .collect(Collectors.groupingBy(
+                        Map.Entry::getKey,
+                        Collectors.mapping(
+                                entry -> entry.getValue().getStock(entry.getKey().getId()),
+                                Collectors.toCollection(() -> new TreeSet<>(Comparator.comparing(Stock::getCost)))
+                        )
+                ));
     }
 
     /**

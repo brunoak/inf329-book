@@ -59,6 +59,10 @@ import java.util.Date;
 import servico.Bookstore;
 
 /**
+ * Represents a finalized Order placed by a customer.
+ * <p>
+ * An order is immutable once created and contains the snapshot of the items,
+ * prices, and shipping details at the moment of purchase.
  * *<img src="./doc-files/Order.png" alt="Order">
  * <br><a href="./doc-files/Order.html"> code </a>
  */

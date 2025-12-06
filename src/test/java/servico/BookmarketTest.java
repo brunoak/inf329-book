@@ -1,20 +1,10 @@
 package servico;
 
 import dominio.Book;
-import dominio.Cart;
-import dominio.CreditCards;
-import dominio.Customer;
-import dominio.Order;
-import dominio.SUBJECTS;
-import dominio.ShipTypes;
 import dominio.Stock;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
+import java.util.*;
+
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
@@ -100,6 +90,50 @@ public class BookmarketTest {
     @Test
     public void testGetStocksRecommendationByUsers() {
         System.out.println("getStocksRecommendationByUsers");
+    }
+
+    @Test
+    public void testGetBestSellersSort() {
+        System.out.println("getBestSellersBySubject");
+
+        // picks a random book
+        Book book = Bookmarket.getABookAnyBook();
+
+        // computes the bestsellers by bookstore
+        Map<Book, Set<Stock>> bestSelletsByBookstoreMap = Bookmarket.getBestSellers(book.getSubject());
+
+        // asserts the list of stock items is sorted by ascending cost
+        bestSelletsByBookstoreMap.forEach((bookKey, stockItems) -> {
+            List<Stock> originalStockItemsList = new ArrayList<>(stockItems);
+            List<Stock> sortedStockItemsList = new ArrayList<>(stockItems);
+            sortedStockItemsList.sort(Comparator.comparing(Stock::getCost));
+
+            assertEquals("Best sellers must me ordered by ascending stock cost", sortedStockItemsList, originalStockItemsList);
+        });
+    }
+
+    @Test
+    public void testGetBestSellersBySubject() {
+        System.out.println("getBestSellersOnlySubject");
+
+        // pick a sample book and its subject
+        Book sample = Bookmarket.getABookAnyBook();
+        Map<Book, Set<Stock>> result = Bookmarket.getBestSellers(sample.getSubject());
+
+        // assert every returned Book key belongs to the requested subject
+        result.keySet().forEach(bk -> assertEquals("Returned book must have the requested subject", sample.getSubject(), bk.getSubject()));
+    }
+
+    @Test
+    public void testGetBestSellersTop50Limit() {
+        System.out.println("getBestSellersTop50Limit");
+
+        // pick a sample book and its subject
+        Book sample = Bookmarket.getABookAnyBook();
+        Map<Book, Set<Stock>> result = Bookmarket.getBestSellers(sample.getSubject());
+
+        // assert getBestSellers returns no more than 50 books
+        assertTrue("getBestSellers must return at most 50 books", result.size() <= 50);
     }
 
 }
